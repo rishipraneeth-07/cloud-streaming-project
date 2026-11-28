@@ -354,5 +354,5 @@ docker compose -f docker-compose.postgres.yml down
 docker compose -f docker-compose.kafka.yml down
 ```
 
-These commands stop containers but retain named volumes. Do not use `down -v` unless you intentionally want to delete persisted database, Kafka, Grafana, or Prometheus data.
+
 

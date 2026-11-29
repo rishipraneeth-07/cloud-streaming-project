@@ -37,15 +37,7 @@ Migration safety: copy -> size check -> SHA-256 check -> metadata update -> sour
 - **Prometheus:** scrapes service and pipeline metrics.
 - **Grafana:** operational dashboard and estimated storage-cost views.
 
-Storage prices in `config/storage_costs.json` are illustrative estimates, not actual cloud-provider charges.
 
-## 1. Prerequisites
-
-- Ubuntu 24.04 (or compatible Linux)
-- Docker Engine and Docker Compose plugin
-- Java 21 for host Spark; Java 17 is installed in the Airflow image
-- Python 3.12
-- At least 8 GB RAM recommended for local Spark + Docker services
 
 ## 2. Environment setup
 

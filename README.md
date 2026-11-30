@@ -323,18 +323,7 @@ curl -fsS http://localhost:9105/metrics | head
 curl -fsS http://localhost:3000/api/health
 ```
 
-Useful database checks:
 
-```bash
-set -a; source .env; set +a
-docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" project-postgres \
-  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
-  "SELECT pipeline_name, run_type, status, records_processed, records_failed FROM pipeline_runs ORDER BY id DESC LIMIT 20;"
-
-docker exec -e PGPASSWORD="$POSTGRES_PASSWORD" project-postgres \
-  psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
-  "SELECT bucket, COUNT(*) AS objects, SUM(size_bytes) AS bytes FROM object_inventory GROUP BY bucket ORDER BY bucket;"
-```
 
 ## 11. Stop services
 

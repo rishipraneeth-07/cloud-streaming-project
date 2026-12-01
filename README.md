@@ -43,10 +43,6 @@ Migration safety: copy -> size check -> SHA-256 check -> metadata update -> sour
 
 From the repository root:
 
-```bash
-cp .env.example .env
-nano .env
-```
 
 Set unique local passwords. The MinIO credentials in `.env` must match the MinIO server credentials. Do not commit `.env`.
 

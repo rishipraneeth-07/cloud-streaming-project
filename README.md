@@ -276,59 +276,7 @@ Grafana dashboard: **Cloud-Native Data Pipeline — Operations & Cost Optimizati
 
 The exporter publishes `project_kafka_consumer_lag_records{group,topic,partition}` and `project_kafka_consumer_lag_available{group}`. Lag uses committed Kafka consumer-group offsets and broker partition end offsets. Availability is separate from the numeric lag, so an unavailable group or broker is not represented as zero lag. Grafana includes lag and availability panels.
 
-## 10. Tests and validation
 
-Run the test suite (the migration integration tests use the configured PostgreSQL service):
-
-```bash
-source .venv/bin/activate
-python -m pytest -v
-```
-
-Run the policy test independently:
-
-```bash
-python -m unittest tests.test_tiering_policy -v
-```
-
-Run syntax and JSON validation:
-
-```bash
-python - <<'PY'
-import ast
-import json
-from pathlib import Path
-
-root = Path(".")
-for path in root.rglob("*.py"):
-    if ".venv" not in path.parts:
-        ast.parse(path.read_text(encoding="utf-8"))
-for path in root.rglob("*.json"):
-    json.loads(path.read_text(encoding="utf-8"))
-print("Python syntax and JSON configuration checks passed.")
-PY
-```
-
-Check service health:
-
-```bash
-docker compose -f docker-compose.kafka.yml ps
-docker compose -f docker-compose.postgres.yml ps
-curl -fsS http://localhost:9090/-/ready
-curl -fsS http://localhost:9105/metrics | head
-curl -fsS http://localhost:3000/api/health
-```
-
-
-
-## 11. Stop services
-
-```bash
-docker compose -f docker-compose.grafana.yml down
-docker compose -f docker-compose.monitoring.yml down
-docker compose -f docker-compose.airflow.yml down
-docker compose -f docker-compose.postgres.yml down
-docker compose -f docker-compose.kafka.yml down
 ```
 
 

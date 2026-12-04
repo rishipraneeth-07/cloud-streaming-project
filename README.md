@@ -266,18 +266,6 @@ Start Grafana:
 docker compose -f docker-compose.grafana.yml up -d
 ```
 
-Open:
-- Grafana: http://localhost:3000
-- Prometheus: http://localhost:9090
-- Exporter metrics: http://localhost:9105/metrics
-- MinIO console: http://localhost:9001
-
-Grafana dashboard: **Cloud-Native Data Pipeline — Operations & Cost Optimization**.
-
-The exporter publishes `project_kafka_consumer_lag_records{group,topic,partition}` and `project_kafka_consumer_lag_available{group}`. Lag uses committed Kafka consumer-group offsets and broker partition end offsets. Availability is separate from the numeric lag, so an unavailable group or broker is not represented as zero lag. Grafana includes lag and availability panels.
-
-
-```
 
 
 

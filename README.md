@@ -252,20 +252,6 @@ Open http://localhost:8080. Available manual DAGs:
 
 All DAGs have execution timeouts and visible command failures. They do not run automatically on a schedule.
 
-## 8. Monitoring
-
-Start the exporter and Prometheus:
-
-```bash
-docker compose -f docker-compose.monitoring.yml up -d --build
-```
-
-Start Grafana:
-
-```bash
-docker compose -f docker-compose.grafana.yml up -d
-```
-
 
 
 

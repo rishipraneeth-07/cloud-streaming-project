@@ -231,26 +231,7 @@ python scripts/migrate_hot_to_warm.py
 
 It only previews. Real execution requires an explicit `--apply` flag; review the source and destination objects before using it.
 
-## 8. Airflow
 
-Create the persistent Airflow home directory once, then build and start Airflow:
-
-```bash
-mkdir -p data/airflow-home
-export AIRFLOW_UID="$(id -u)"
-docker compose -f docker-compose.airflow.yml up -d --build
-```
-
-Airflow metadata and logs persist under `data/airflow-home/`, which is ignored by Git and excluded from the submission ZIP. The service joins the project Compose network. Its image installs Java 17; DAG tasks use the project `.venv` PySpark packages mounted read-only and Python 3.12.
-
-Open http://localhost:8080. Available manual DAGs:
-
-- `cloud_batch_processing`: service health check, then the existing batch Spark application.
-- `cloud_streaming_controlled_run`: consumes new Kafka events, writes isolated output/checkpoints, and stops after a completed batch reaches one record. Publish events after starting the DAG.
-- `cloud_historical_conversion`: applies the idempotent MinIO CSV conversion workflow.
-- `cloud_storage_tiering`: previews metadata initialization and tiering. The DAG always forces dry-run mode.
-
-All DAGs have execution timeouts and visible command failures. They do not run automatically on a schedule.
 
 
 

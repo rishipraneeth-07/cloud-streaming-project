@@ -207,29 +207,7 @@ The policy is in `config/tiering_rules.json`. The default is:
 }
 ```
 
-Preview metadata initialization (read-only):
 
-```bash
-set -a; source .env; set +a
-python scripts/initialize_object_metadata.py
-```
-
-Run the tiering preview:
-
-```bash
-set -a; source .env; set +a
-python scripts/run_tiering_with_tracking.py
-```
-
-The tiering engine inventories configured buckets, skips missing buckets and missing metadata, and only considers records whose original creation timestamp is confirmed. It verifies size and SHA-256 before deleting a source object. The Airflow tiering task forces dry-run mode even if the local policy file is changed. For an explicitly approved manual migration, review the preview and set `TIERING_DRY_RUN=false` for the direct tiering command; never use that override in Airflow.
-
-The legacy helper is also safe by default:
-
-```bash
-python scripts/migrate_hot_to_warm.py
-```
-
-It only previews. Real execution requires an explicit `--apply` flag; review the source and destination objects before using it.
 
 
 

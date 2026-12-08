@@ -181,31 +181,6 @@ Spark consumes the `orders` topic, validates events, writes Parquet micro-batche
 
 `STREAMING_OUTPUT_PATH`, `STREAMING_CHECKPOINT_PATH`, `STREAMING_OBJECT_PREFIX`, and `STREAMING_STARTING_OFFSETS=latest` can isolate a run. `STREAMING_STOP_AFTER_RECORDS` stops after a completed batch reaches its record target; `STREAMING_RUN_SECONDS` is a safety cap. Keep the checkpoint directory for recovery between restarts. Inspect quarantine JSON in the MinIO console or with `mc cat`.
 
-## 6. Historical MinIO conversion
-
-The conversion script defaults to a read-only preview of CSV files under `hot-data/legacy/`, targeting `warm-data/converted/historical/`:
-
-```bash
-set -a; source .env; set +a
-python scripts/convert_historical_minio_csv.py --source-prefix legacy/
-```
-
-After reviewing the listed objects, add `--apply` to convert with Spark and Snappy, compare source/output row counts and schemas, verify destination size and SHA-256, and record metadata in `historical_conversion_runs`. Source objects are retained. Existing destinations are reused only after checksum or logical Parquet verification; conflicting content fails without overwrite. Use the source/target bucket and prefix arguments to scope a run.
-
-## 7. Storage tiering
-
-The policy is in `config/tiering_rules.json`. The default is:
-
-```json
-{
-  "tiers": {
-    "hot": {"bucket": "hot-data", "max_age_days": 7},
-    "warm": {"bucket": "warm-data", "max_age_days": 30},
-    "cold": {"bucket": "cold-data"}
-  },
-  "dry_run": true
-}
-```
 
 
 

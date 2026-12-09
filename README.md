@@ -154,32 +154,7 @@ docker exec project-kafka /opt/kafka/bin/kafka-topics.sh \
   --topic orders --partitions 1 --replication-factor 1
 ```
 
-Terminal 1 — start a controlled two-record Spark Structured Streaming run (omit the stop variables for a long-running service):
 
-```bash
-source .venv/bin/activate
-set -a; source .env; set +a
-STREAMING_STOP_AFTER_RECORDS=2 STREAMING_RUN_SECONDS=120 \
-  python -m src.streaming.spark_streaming
-```
-
-Terminal 2 — send sample CSV orders to Kafka:
-
-```bash
-source .venv/bin/activate
-set -a; source .env; set +a
-python -m src.streaming.producer
-```
-
-The producer sends one event per second by default. For a controlled producer run, limit the number of rows and set the delay to zero:
-
-```bash
-python -m src.streaming.producer --limit 2 --delay-seconds 0
-```
-
-Spark consumes the `orders` topic, validates events, writes Parquet micro-batches, and uploads committed output files to `hot-data`. Invalid events are stored as JSON under `hot-data/quarantine/orders/<topic>/partition-<n>/offset-<n>.json`; each object retains the original value, timestamp, Kafka identity, and failure reason. Kafka offsets are committed to the `orders-structured-streaming` consumer group only after valid output and quarantine writes are durable. Replayed quarantine records are checksum-verified and not rewritten.
-
-`STREAMING_OUTPUT_PATH`, `STREAMING_CHECKPOINT_PATH`, `STREAMING_OBJECT_PREFIX`, and `STREAMING_STARTING_OFFSETS=latest` can isolate a run. `STREAMING_STOP_AFTER_RECORDS` stops after a completed batch reaches its record target; `STREAMING_RUN_SECONDS` is a safety cap. Keep the checkpoint directory for recovery between restarts. Inspect quarantine JSON in the MinIO console or with `mc cat`.
 
 
 

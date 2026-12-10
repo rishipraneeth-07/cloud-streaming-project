@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SETU 2026 Project Report</title><style>
+@page{size:A4;margin:17mm 16mm 18mm 16mm;@bottom-right{content:"SETU 2026  •  Page " counter(page);font:9pt Arial;color:#64748b}}
+*{box-sizing:border-box}body{font:10.2pt/1.45 Arial,sans-serif;color:#1e293b;margin:0}h1,h2,h3{color:#0f2747;line-height:1.2}h1{font-size:27pt}h2{font-size:18pt;border-bottom:2px solid #0ea5a5;padding-bottom:5px;margin:0 0 14px}h3{font-size:12pt;margin:14px 0 5px}p{margin:6px 0}li{margin:4px 0}.cover{height:245mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always;background:linear-gradient(160deg,#f1f8ff,#fff 58%,#effdfa);padding:18mm}.cover .kicker{letter-spacing:3px;color:#0e7490;font-weight:bold}.cover h1{font-size:30pt;margin:12px 0}.cover .title{font-size:18pt;font-weight:bold;color:#164e63}.cover .meta{margin:26px auto 0;border-collapse:collapse;text-align:left}.cover td{padding:7px 14px;border-bottom:1px solid #cbd5e1}.cover td:first-child{font-weight:bold;color:#334155}.section{page-break-before:always}.keep{break-inside:avoid}.toc li{padding:2px}.callout{background:#eff6ff;border-left:4px solid #0284c7;padding:10px 13px;margin:10px 0}.warn{background:#fff7ed;border-left-color:#ea580c}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}.stat b{display:block;color:#0e7490;font-size:15pt}.diagram{width:100%;height:auto;border:1px solid #cbd5e1;border-radius:7px}.fig{font-size:9pt;color:#475569;text-align:center;margin:4px 0 8px}.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}.shot{border:1px solid #cbd5e1;border-radius:7px;padding:6px;break-inside:avoid}.shot img{width:100%;max-height:81mm;object-fit:contain;background:#f8fafc}.shot b{display:block;font-size:9.4pt;margin-top:4px}.shot small{display:block;color:#475569;font-size:8.2pt}.page{page-break-before:always}code{font:9pt 'Courier New';background:#f1f5f9;padding:1px 3px}table.data{border-collapse:collapse;width:100%;font-size:9.5pt}table.data td,table.data th{border:1px solid #cbd5e1;padding:6px}table.data th{background:#eff6ff;text-align:left}
+</style></head><body>
+<div class="cover"><div class="kicker">SETU 2026 • PROJECT REPORT</div><h1>Cloud-Native Batch + Streaming Data Pipeline with Cost-Optimized Storage Tiering</h1><p class="title">Batch processing, event streaming, verified object storage, and observability</p><table class="meta">
+<tr><td>Student Name</td><td>S Rishi Praneeth Reddy</td></tr>
+<tr><td>Course / Program</td><td>Software</td></tr>
+<tr><td>Semester / Year</td><td>5th Semester</td></tr>
+<tr><td>Domain</td><td>Software</td></tr>
+<tr><td>Email ID</td><td>bt24cse113@iiitn.ac.in</td></tr>
+<tr><td>Problem Statement No.</td><td>SWFW_5S_01</td></tr>
+</table><p style="margin-top:30px;color:#475569">Local Linux platform • Apache Kafka • Apache Spark • Apache Airflow • PostgreSQL • MinIO • Prometheus • Grafana</p></div>
+<div class="section"><h2>Table of Contents</h2><ol class="toc">
+<li>Project at a glance</li>
+<li>Objective and problem</li>
+<li>Tools and component roles</li>
+<li>Batch processing</li>
+<li>Streaming processing</li>
+<li>Storage tiers and migration safety</li>
+<li>Isolated migration demonstration</li>
+<li>Historical CSV conversion</li>
+<li>Airflow orchestration</li>
+<li>Metadata and observability</li>
+<li>Build and run</li>
+<li>Testing and verification</li>
+<li>Challenges and decisions</li>
+<li>Limitations and future improvements</li>
+<li>Conclusion</li>
+<li>System diagrams</li><li>Output screenshots</li><li>References</li></ol><h2 style="margin-top:26px">Student and Project Details</h2><table class="data">
+<tr><th>Student Name</th><td>S Rishi Praneeth Reddy</td></tr>
+<tr><th>Course/Program</th><td>Software</td></tr>
+<tr><th>Semester/Year</th><td>5th Semester</td></tr>
+<tr><th>Domain</th><td>Software</td></tr>
+<tr><th>Email ID</th><td>bt24cse113@iiitn.ac.in</td></tr>
+<tr><th>Problem Statement No.</th><td>SWFW_5S_01</td></tr>
+<tr><th>Project Title</th><td>Cloud-Native Batch + Streaming Data Pipeline with Cost-Optimized Storage Tiering</td></tr>
+</table></div>
+<div class="section">
+<h2>Project at a glance</h2><p>This project implements a local containerized data platform for batch and streaming order data. PySpark writes Snappy-compressed Parquet; Kafka carries JSON order events; MinIO stores hot, warm, and cold object tiers; PostgreSQL stores pipeline and migration metadata; Airflow exposes manual workflows; a custom exporter feeds Prometheus and Grafana.</p>
+<h2>Objective and problem</h2><p>Raw event and file data needs a repeatable route from ingestion through validation, durable storage, metadata tracking, and age-based placement. This implementation demonstrates those paths locally while protecting source objects with verified copies, conservative timestamp eligibility, and a dry-run default.</p>
+<h2>Tools and component roles</h2><p>Apache Kafka is the order-event log. PySpark performs CSV validation, derived fields, product aggregation, and Structured Streaming. MinIO is S3-compatible object storage. PostgreSQL stores object, run, conversion, and migration records. Airflow coordinates manual batch, streaming, conversion, and tiering-preview DAGs. The project exporter exposes MinIO, PostgreSQL, Kafka lag, and Airflow health metrics; Prometheus scrapes it and Grafana visualizes the metrics. Docker Compose defines the supporting services.</p>
+<h2>Batch processing</h2><p>The batch job reads data/sample/orders.csv, validates ten sample orders, derives line_total, and aggregates five product summaries. It writes run-scoped Snappy Parquet, uploads to hot-data, checks object sizes, reads the results back, and tracks the run in PostgreSQL. The final local rerun completed as run 76 with 10 total/valid rows, zero invalid, and five summaries.</p>
+<h2>Streaming processing</h2><p>The Python producer writes order JSON to Kafka topic orders. Spark Structured Streaming validates records, derives line_total, writes valid micro-batches to Parquet and MinIO, and sends invalid source values to deterministic quarantine keys containing topic, partition, and offset. Offset commits follow durable output/quarantine writes. Final evidence confirmed one valid row (order 1001, line_total 75000), one invalid JSON value quarantined at partition 0 offset 9, PostgreSQL run status SUCCESS with processed=1 and failed=1, and the consumer group offset at 10 with lag 0.</p>
+<h2>Storage tiers and migration safety</h2><p>The policy sets hot eligibility after 7 days and warm eligibility after 30 days; dry_run is true. Production preview loaded 43 metadata records: one trusted object was eligible to move hot→warm; 17 were skipped because original creation time was unconfirmed or metadata was unavailable; zero objects migrated because it was a preview. This differs from the earlier 13-skip report because more streaming objects were present in the final inventory. No production timestamp was altered and no existing production object was moved.</p>
+<h2>Isolated migration demonstration</h2><p>Using unique new fixture keys, the existing migration engine performed one hot→warm and one warm→cold copy. It verified destination metadata, byte size (89 and 90 bytes), and matching SHA-256 before deleting each fixture source and recording COMPLETED audit status. Synthetic backdated age metadata was applied only to those isolated test fixtures. The destination fixtures remain as evidence. This demonstrates actual migration logic while keeping production objects untouched.</p>
+<h2>Historical CSV conversion</h2><p>The conversion script scans a configured MinIO prefix, uses Spark to write Snappy Parquet, compares row count and schema, verifies destination size and SHA-256, and records PostgreSQL conversion metadata while retaining source CSVs. The final idempotency rerun found two existing converted outputs and skipped both after verification; source objects were retained. The earlier Airflow conversion workflow also completed successfully.</p>
+<h2>Airflow orchestration</h2><p>The project provides manual DAGs for batch processing, controlled streaming, historical CSV conversion, and safe tiering preview. DAG tasks invoke the repository jobs with service endpoints and configuration passed through the container environment. The final batch, streaming, conversion, and tiering-preview workflows completed successfully. The final streaming task’s Airflow log viewer returned HTTP 404 and its attempt log file was unavailable; the result was independently confirmed from MinIO, Kafka offsets, PostgreSQL, and DAG state.</p>
+<h2>Metadata and observability</h2><p>PostgreSQL tracks pipeline runs, object metadata, tier migration audits, and historical conversion records. The exporter reports Kafka availability and consumer lag against broker end offsets, MinIO inventory/tier costs, PostgreSQL records, and Airflow health. Prometheus targets were verified UP; Grafana dashboard panels show storage, pipeline, and lag. Cost values are illustrative estimates in project configuration, not cloud billing.</p>
+<h2>Build and run</h2><p>Prerequisites: Linux, Docker Engine with Compose, Java as documented by README, Python 3.12, and sufficient RAM/disk for local Spark. Copy .env.example to .env and set local credentials; never package .env. Create a virtual environment and install requirements.txt. Start Kafka/PostgreSQL and the documented MinIO, Airflow, and monitoring services using their Compose files; initialize SQL schemas and tier buckets. Run `python -m src.batch.process_orders` for batch. For streaming, start `python -m src.streaming.spark_streaming` with the documented bounded-run variables and run `python -m src.streaming.producer --limit 2 --delay-seconds 0`. Run the conversion script first in preview mode, then `--apply` when intended. Tiering preview uses `scripts/run_tiering_with_tracking.py`; direct migration remains guarded by metadata confirmation and dry-run settings. See README for exact commands and environment variables.</p>
+<h2>Testing and verification</h2><p>Automated test rerun: 74 passed, 0 failed, 0 skipped (pytest; rerun 2026-11-10). Compose configuration validation was run on the project compose files. End-to-end evidence includes a fresh batch run and Parquet read-back, successful controlled streaming with valid and quarantined records, verified Kafka offset/lag, conversion idempotency checks, tiering preview counts, isolated real migration integrity checks, and live service/monitoring checks.</p>
+<h2>Challenges and decisions</h2><p>Historical Prometheus data contained samples outside current time bounds. The project now points Prometheus at a fresh named volume, preserving the prior volume. Tier policy correctly excluded objects without confirmed original creation times; controlled isolated fixtures were used to validate both migration transitions rather than rewriting production metadata. A task log endpoint was unavailable, so pipeline output was cross-checked through independent stores and offsets.</p>
+<h2>Limitations and future improvements</h2><p>The tiering policy defaults to dry-run, and production data was not migrated during this verification. Object ages without a trusted original timestamp remain ineligible until provenance is populated. The local Compose stack is a development demonstration rather than a highly available production deployment. Cost figures are estimates. Airflow’s final streaming task log endpoint returned 404. Student email is included in the project report.</p>
+<h2>Conclusion</h2><p>The verified project demonstrates the requested local batch and streaming paths, metadata tracking, orchestration, observability, historical conversion, and guarded storage tiering. Batch and streaming outputs were checked in their destination systems, and actual hot-to-warm and warm-to-cold migrations were demonstrated with isolated fixtures and integrity checks. Existing production objects and durable user data were preserved.</p>
+</div>
+<div class="section"><h2>1. System Architecture</h2><img class="diagram" src="diagrams/01-system-architecture.svg"><div class="fig">Figure 1. System Architecture, reflecting the components and paths implemented in this repository.</div>
+<p>Batch CSV and streaming events converge on MinIO-backed data paths. PostgreSQL stores run and object state. Airflow launches the workflows. The exporter collects service and pipeline metrics for Prometheus and Grafana.</p>
+</div>
+<div class="section"><h2>2. Batch Processing Workflow</h2><img class="diagram" src="diagrams/02-batch-workflow.svg"><div class="fig">Figure 2. Batch Processing Workflow, reflecting the components and paths implemented in this repository.</div>
+<p>The final batch run processed ten valid input records and generated five product summaries. Run-specific output keys and verification protect earlier outputs.</p>
+</div>
+<div class="section"><h2>3. Streaming Processing Workflow</h2><img class="diagram" src="diagrams/03-streaming-workflow.svg"><div class="fig">Figure 3. Streaming Processing Workflow, reflecting the components and paths implemented in this repository.</div>
+<p>Invalid values retain their Kafka identity in quarantine. Consumer offsets advance only after persistence, supporting replay-safe processing.</p>
+</div>
+<div class="section"><h2>4. Storage Tiering and Safety Checks</h2><img class="diagram" src="diagrams/04-storage-tiering.svg"><div class="fig">Figure 4. Storage Tiering and Safety Checks, reflecting the components and paths implemented in this repository.</div>
+<p>Production eligibility requires trusted original creation metadata. A copy is checked for size and SHA-256, metadata is updated, and only then can the source be deleted.</p>
+</div>
+<div class="section"><h2>5. Monitoring and Observability</h2><img class="diagram" src="diagrams/05-monitoring.svg"><div class="fig">Figure 5. Monitoring and Observability, reflecting the components and paths implemented in this repository.</div>
+<p>The custom exporter bridges Kafka, MinIO, PostgreSQL, and Airflow measurements into Prometheus; Grafana reads Prometheus time series for dashboards.</p>
+</div>
+<div class="section"><h2>Output Screenshots</h2><p>These screenshots were captured from the running services or from local report views generated from the verified run outputs. Captions identify the evidence shown. Screens are unaltered application captures except for uniform scaling during PDF layout.</p>
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/01-docker-services.jpg"><b>Figure 6. Docker services</b><small>Compose-managed Kafka, PostgreSQL, Airflow, Prometheus, Grafana, and exporter services observed running.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/02-airflow-dags.jpg"><b>Figure 7. Airflow DAG overview</b><small>The project workflow DAGs available in the Airflow interface.</small></div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/03-airflow-batch-run.jpg"><b>Figure 8. Successful batch workflow</b><small>Airflow batch DAG run showing successful task completion.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/04-airflow-streaming-run.jpg"><b>Figure 9. Successful streaming workflow</b><small>Airflow controlled streaming workflow completed successfully.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/05-minio-hot-bucket.jpg"><b>Figure 10. MinIO hot tier</b><small>Hot bucket in MinIO containing pipeline data.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/06-minio-warm-bucket.jpg"><b>Figure 11. MinIO warm tier</b><small>Warm bucket with converted and migration demonstration prefixes.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/07-minio-cold-bucket.jpg"><b>Figure 12. MinIO cold tier</b><small>Cold bucket with the isolated warm-to-cold fixture prefix.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/08-grafana-dashboard.jpg"><b>Figure 13. Grafana monitoring</b><small>Live project monitoring dashboard panels.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/09-prometheus-targets.jpg"><b>Figure 14. Prometheus targets</b><small>Prometheus target status view showing project scrape targets UP.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/10-kafka-topic-offsets.jpg"><b>Figure 15. Kafka topic offsets</b><small>Observed orders topic and consumer-group offset state.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/10-streaming-validation.jpg"><b>Figure 16. Streaming validation and quarantine</b><small>Actual valid output row and invalid event quarantine details cross-checked with PostgreSQL and Kafka state.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/11-storage-migration-integrity.jpg"><b>Figure 17. Tier migration integrity</b><small>Isolated hot-to-warm and warm-to-cold fixture migration evidence, including sizes, matching checksums, audit completion, and source removal after verification.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/12-spark-batch-output.jpg"><b>Figure 18. Spark batch output</b><small>Captured output from the final batch run with order and summary counts.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/13-historical-conversion-output.jpg"><b>Figure 19. Historical conversion output</b><small>Idempotent conversion rerun output showing two destinations reused after verification.</small></div>
+</div>
+</div>
+<div class="page">
+<div class="shots">
+<div class="shot"><img src="../docs/screenshots/final-demo/14-postgresql-metadata.jpg"><b>Figure 20. PostgreSQL metadata</b><small>Project metadata tables and recorded pipeline state.</small></div>
+<div class="shot"><img src="../docs/screenshots/final-demo/15-minio-hot-parquet-objects.jpg"><b>Figure 21. Run-scoped Parquet objects</b><small>MinIO hot tier showing Snappy Parquet objects from the verified batch run.</small></div>
+</div>
+</div>
+</div>
+<div class="section"><h2>References</h2><ul><li>Apache Kafka Documentation — kafka.apache.org/documentation</li><li>Apache Spark Documentation — spark.apache.org/docs/latest</li><li>Apache Airflow Documentation — airflow.apache.org/docs</li><li>MinIO Documentation — min.io/docs</li><li>PostgreSQL Documentation — postgresql.org/docs</li><li>Prometheus Documentation — prometheus.io/docs</li><li>Grafana Documentation — grafana.com/docs</li><li>Repository implementation: README.md, docs/architecture.md, src/, airflow/dags/, sql/, monitoring/, and tests/.</li></ul></div>
+</body></html>
